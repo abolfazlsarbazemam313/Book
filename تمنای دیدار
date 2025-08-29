@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎧 تمنای دیدار | کتاب صوتی</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap');
+    body { font-family: 'Vazirmatn', sans-serif; }
+
+    /* Glass Base */
+    .glass {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(14px) saturate(180%);
+      -webkit-backdrop-filter: blur(14px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: all 0.3s ease;
+    }
+    .dark .glass { background: rgba(25,25,25,0.7); border: 1px solid rgba(255,255,255,0.1); }
+
+    /* دکمه شروع پخش */
+    .play-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      background: rgba(255,255,255,0.25);
+      border: 1px solid rgba(255,255,255,0.35);
+      box-shadow: 0 3px 8px rgba(14,165,233,0.25);
+      color: #0d9488;
+      transition: all 0.3s ease;
+    }
+    .play-btn:hover { transform: scale(1.05); background: rgba(13,148,136,0.45); color: white; }
+    .dark .play-btn { background: rgba(50,50,50,0.6); color: #5eead4; }
+
+    /* کارت ترک‌ها */
+    .track-card {
+      border-radius: 14px;
+      background: rgba(255,255,255,0.35);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      transition: all .3s ease;
+    }
+    .track-card:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.12); }
+    .dark .track-card { background: rgba(40,40,40,0.7); border: 1px solid rgba(255,255,255,0.1); }
+
+    /* دکمه آیکون */
+    .btn-icon {
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.3);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #0d9488;
+      transition: all .3s ease;
+    }
+    .btn-icon:hover { transform: scale(1.08); background: rgba(13,148,136,0.5); color: white; }
+    .dark .btn-icon { background: rgba(50,50,50,0.7); color: #5eead4; }
+
+    /* پلیر مدرن */
+    #playerBar {
+      background: rgba(255,255,255,0.25);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+    .dark #playerBar { background: rgba(30,30,30,0.75); border: 1px solid rgba(255,255,255,0.1); }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      height: 4px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #06b6d4, #0d9488);
+      cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px; height: 12px;
+      background: white;
+      border: 2px solid #0d9488;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-cyan-50 via-teal-100 to-cyan-200 dark:from-gray-950 dark:via-gray-900 dark:to-black text-gray-900 dark:text-gray-100 transition">
+
+  <!-- Header -->
+  <header class="relative text-center pb-6">
+    <div class="w-full h-64 bg-teal-500 dark:bg-teal-800 flex items-center justify-center rounded-b-3xl text-white">
+      <div>
+        <h1 class="text-4xl font-extrabold mb-2">تمنای دیدار</h1>
+        <p class="text-lg mb-4">شرحی مختصر بر دعای عهد</p>
+        <button onclick="playAudio(tracks[0].src, tracks[0].title, tracks[0].id)" class="play-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          شروع پخش
+        </button>
+      </div>
+    </div>
+    <button id="toggleDark" class="btn-icon absolute top-4 right-4">
+      <!-- خورشید -->
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <circle cx="12" cy="12" r="5" stroke-width="2"/>
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 1v2m0 18v2m11-11h-2M3 12H1m16.95 6.95l-1.41-1.41M6.46 6.46L5.05 5.05m12.9 0l-1.41 1.41M6.46 17.54l-1.41 1.41"/>
+      </svg>
+      <!-- ماه -->
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- لیست ترک‌ها -->
+  <main class="max-w-3xl mx-auto p-6">
+    <h2 class="text-2xl font-bold mb-6">🎶 لیست پخش</h2>
+    <div class="flex flex-col gap-4 track-list"></div>
+  </main>
+
+  <!-- پلیر مدرن -->
+  <div id="playerBar" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[95%] md:w-[420px] glass rounded-xl p-3 shadow-md flex flex-col gap-2">
+    <div class="flex justify-between items-center text-xs text-gray-700 dark:text-gray-300">
+      <span id="currentTrack" class="font-bold truncate">🎧 هنوز پلی نکردی!</span>
+      <span id="timeInfo">۰۰:۰۰ / ۰۰:۰۰</span>
+    </div>
+    <input id="progressBar" type="range" value="0" class="w-full"/>
+    <div class="flex gap-4 items-center justify-center mt-1">
+      <button onclick="prevTrack()" class="btn-icon"><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M11 19V5l-9 7zm2-7l9 7V5z"/></svg></button>
+      <button onclick="togglePlay()" id="mainPlayBtn" class="btn-icon w-12 h-12"><svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+      <button onclick="nextTrack()" class="btn-icon"><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M13 5v14l9-7zm-2 7L2 5v14z"/></svg></button>
+    </div>
+  </div>
+
+  <script>
+    // 🔢 تبدیل اعداد به فارسی
+    function toPersianDigits(num) {
+      return num.toString().replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    }
+
+    const tracks = Array.from({length: 17}, (_, i) => ({
+      id: i+1, title: `بخش ${toPersianDigits(i+1)}`, desc: "توضیح کوتاه", src: `audio/audio${i+1}.mp3`
+    }));
+
+    const trackList = document.querySelector(".track-list");
+    const audioPlayer = new Audio();
+    const currentTrack = document.getElementById("currentTrack");
+    const mainPlayBtn = document.getElementById("mainPlayBtn");
+    const progressBar = document.getElementById("progressBar");
+    const timeInfo = document.getElementById("timeInfo");
+    let playingId = null, currentIndex = 0;
+
+    // کارت ترک‌ها
+    tracks.forEach(track => {
+      trackList.innerHTML += `
+        <div class="track-card p-4 flex justify-between items-center">
+          <h3 class="text-base font-semibold">${track.title}</h3>
+          <button onclick="playAudio('${track.src}', '${track.title}', ${track.id})" id="btn-${track.id}" class="btn-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+        </div>
+      `;
+    });
+
+    function playAudio(src, title, id) {
+      if (playingId === id && !audioPlayer.paused) {
+        audioPlayer.pause(); updateButtons(false, id); return;
+      }
+      audioPlayer.src = src; audioPlayer.play();
+      currentTrack.textContent = "🎶 در حال پخش: " + title;
+      if (playingId) updateButtons(false, playingId);
+      updateButtons(true, id); playingId = id; currentIndex = tracks.findIndex(t => t.id === id);
+    }
+
+    function updateButtons(isPlaying, id) {
+      const btn = document.getElementById("btn-" + id);
+      if (btn) btn.innerHTML = isPlaying
+        ? `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6zm8-14v14h4V5z"/></svg>`
+        : `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+      mainPlayBtn.innerHTML = isPlaying
+        ? `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6zm8-14v14h4V5z"/></svg>`
+        : `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+    }
+
+    function togglePlay() {
+      if (!audioPlayer.src) return;
+      if (audioPlayer.paused) { audioPlayer.play(); updateButtons(true, playingId); }
+      else { audioPlayer.pause(); updateButtons(false, playingId); }
+    }
+    function nextTrack() { currentIndex=(currentIndex+1)%tracks.length; const t=tracks[currentIndex]; playAudio(t.src,t.title,t.id); }
+    function prevTrack() { currentIndex=(currentIndex-1+tracks.length)%tracks.length; const t=tracks[currentIndex]; playAudio(t.src,t.title,t.id); }
+
+    audioPlayer.addEventListener("ended", nextTrack);
+    audioPlayer.addEventListener("timeupdate", ()=> {
+      if (audioPlayer.duration) {
+        progressBar.value = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+        timeInfo.textContent = toPersianDigits(formatTime(audioPlayer.currentTime)) + " / " + toPersianDigits(formatTime(audioPlayer.duration));
+      }
+    });
+    progressBar.addEventListener("input", ()=> {
+      if (audioPlayer.duration) audioPlayer.currentTime = (progressBar.value/100)*audioPlayer.duration;
+    });
+
+    function formatTime(sec){const m=Math.floor(sec/60).toString().padStart(2,"0");const s=Math.floor(sec%60).toString().padStart(2,"0");return m+":"+s;}
+
+    // حالت شب/روز
+    const toggleBtn = document.getElementById("toggleDark");
+    if (localStorage.getItem("theme")==="dark") document.documentElement.classList.add("dark");
+    toggleBtn.addEventListener("click",()=> {
+      document.documentElement.classList.toggle("dark");
+      localStorage.setItem("theme", document.documentElement.classList.contains("dark") ? "dark":"light");
+    });
+  </script>
+</body>
+</html>
